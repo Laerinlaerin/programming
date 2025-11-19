@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lógica de Programação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #667eea;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            font-weight: 300;
+            margin-top: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .module {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .module:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .module-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .module h2 {
+            font-size: 1.2rem;
+            flex: 1;
+        }
+
+        .video-count {
+            background: #667eea;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .module-description {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+
+        .video-list {
+            display: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .module.active .video-list {
+            display: block;
+            max-height: 1000px;
+        }
+
+        .video-item {
+            background: #0a0a0a;
+            padding: 0.65rem 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 2px solid transparent;
+        }
+
+        .video-item:hover {
+            background: #1a1a1a;
+            border-left-color: #667eea;
+            padding-left: 1rem;
+        }
+
+        .video-container {
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+        }
+
+        .video-container.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .video-player {
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.15);
+            margin-bottom: 1.5rem;
+        }
+
+        .video-player iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+        }
+
+        .video-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .video-description {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s ease;
+            margin-left: 0.5rem;
+        }
+
+        .module.active .toggle-btn {
+            transform: rotate(180deg);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #555;
+            border-top: 1px solid #222;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .video-player iframe {
+                height: 300px;
+            }
+
+            header {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Lógica de Programação</h1>
+        <p class="subtitle">Aperte Start com Lógica de Programação</p>
+    </header>
+
+    <div class="container">
+        <div class="modules-grid" id="modulesContainer"></div>
+
+        <div class="video-container" id="videoContainer">
+            <div class="video-player">
+                <iframe id="videoPlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <h3 class="video-title" id="videoTitle">Selecione um vídeo</h3>
+            <p class="video-description" id="videoDescription"></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Curso de Lógica de Programação</p>
+    </footer>
+
+    <script>
+        const coursesData = [
+            {
+                id: 'onboarding',
+                title: 'Bem-vindas à Formação',
+                icon: '→',
+                description: 'Apresentação do curso',
+                videos: [
+                    { title: 'Boas-vindas à Formação', url: 'https://youtu.be/uoAex-Rrlwc?si=15ldjevcoMjz1n_Q' },
+                    { title: 'Explicando Materiais Complementares', url: 'https://youtu.be/sSDtI-oo5oc?si=UCS-Q1XA98MuhZAq' }
+                ]
+            },
+            {
+                id: 'intro',
+                title: 'Introdução à Lógica',
+                icon: '<',
+                description: 'Conceitos básicos e algoritmos',
+                videos: [
+                    { title: 'Para que serve lógica', url: 'https://youtu.be/egXfw5J9nc4' },
+                    { title: 'Para quem é esse conteúdo', url: 'https://youtu.be/66hFhgRUCMc' },
+                    { title: 'A primeira coisa que você precisa aprender', url: 'https://youtu.be/WIHdvrrZrHU' },
+                    { title: 'A base sobre algoritmos', url: 'https://youtu.be/3xqoK74LVmY' },
+                    { title: 'Algoritmos no seu dia a dia', url: 'https://youtu.be/VsoD-jzh5OI' }
+                ]
+            },
+            {
+                id: 'fluxogramas',
+                title: 'Fluxogramas',
+                icon: '[]',
+                description: 'Criando fluxogramas',
+                videos: [
+                    { title: 'O que são fluxogramas', url: 'https://youtu.be/_BgkuZ3X9C0' },
+                    { title: 'Estrutura início e fim de fluxo', url: 'https://youtu.be/854BzOsCFwI' },
+                    { title: 'Estrutura de entrada de dados', url: 'https://youtu.be/rfagXitUi_w' },
+                    { title: 'Estrutura de decisão-ação', url: 'https://youtu.be/etP2DwecpVU' },
+                    { title: 'Estrutura de looping', url: 'https://youtu.be/B-7TO-gWVLM' },
+                    { title: 'Estrutura de saída', url: 'https://youtu.be/Nmq2bHhBej4' }
+                ]
+            },
+            {
+                id: 'input-output',
+                title: 'Input - Process - Output',
+                icon: '⟳',
+                description: 'Estrutura e ambiente',
+                videos: [
+                    { title: 'Entendendo os conceitos', url: 'https://youtu.be/wgHTjBBQ0j8' },
+                    { title: 'O que é uma IDE', url: 'https://youtu.be/76W1jbHtWsE' },
+                    { title: 'Ambientes de código', url: 'https://youtu.be/Vzrngz3lRi0' },
+                    { title: 'Perder o medo de quebrar', url: 'https://youtu.be/TC5q-iHWns0' }
+                ]
+            },
+            {
+                id: 'variaveis',
+                title: 'Variáveis e Constantes',
+                icon: '{}',
+                description: 'Tipos de dados',
+                videos: [
+                    { title: 'Explicando variáveis', url: 'https://youtu.be/PQ_b9u41rc4' },
+                    { title: 'Declarando variáveis na prática', url: 'https://youtu.be/GLxAMNxTmi4' },
+                    { title: 'A diferença de constante e variáveis', url: 'https://youtu.be/8W1dt3J07Ew' },
+                    { title: 'Tipos de variáveis', url: 'https://youtu.be/HGbDz5IW9A0' },
+                    { title: 'Strings, Numbers e Booleans', url: 'https://youtu.be/ad2gUkPIg5E' }
+                ]
+            },
+            {
+                id: 'vetores',
+                title: 'Vetores e Matrizes',
+                icon: '||',
+                description: 'Estruturas de dados',
+                videos: [
+                    { title: 'Guardando coisas em armários', url: 'https://youtu.be/od0sgDVHxMU' },
+                    { title: 'Abrindo portas específicas', url: 'https://youtu.be/xTTurGDXz08' },
+                    { title: 'Vantagens de vetores', url: 'https://youtu.be/HH1CUurUUKI' },
+                    { title: 'Trabalhando com Matrizes', url: 'https://youtu.be/1lEJAuWQkeo' }
+                ]
+            },
+            {
+                id: 'operadores',
+                title: 'Operadores',
+                icon: '=',
+                description: 'Aritméticos, lógicos',
+                videos: [
+                    { title: 'Operadores e expressões', url: 'https://youtu.be/_kaDZRw7eHc' },
+                    { title: 'Operadores matemáticos', url: 'https://youtu.be/P8rrgDOFNlc' },
+                    { title: 'Incremento e Decremento', url: 'https://youtu.be/dw157zvfhxc' },
+                    { title: 'Operadores de comparação', url: 'https://youtu.be/mzTqFQXZgSg' },
+                    { title: 'Operadores lógicos', url: 'https://youtu.be/RbAqm7BHGnI' }
+                ]
+            },
+            {
+                id: 'controle',
+                title: 'Estruturas de Controle',
+                icon: '→',
+                description: 'If, switch, loops',
+                videos: [
+                    { title: 'Condicionais IF', url: 'https://youtu.be/h4Q5XhKKjv4' },
+                    { title: 'IF', url: 'https://youtu.be/XDaktFsBev0' },
+                    { title: 'Else', url: 'https://youtu.be/4hLd6DwhcTU' },
+                    { title: 'Else If', url: 'https://youtu.be/EQvmdLnrPvo' },
+                    { title: 'Switch case', url: 'https://youtu.be/a8l3hjt_pp0' },
+                    { title: 'FOR', url: 'https://youtu.be/qCmEAK-7yp8' },
+                    { title: 'While', url: 'https://youtu.be/0ycvqBKOFCo' }
+                ]
+            },
+            {
+                id: 'funcoes',
+                title: 'Funções',
+                icon: '()',
+                description: 'Parâmetros e retorno',
+                videos: [
+                    { title: 'O que é uma função', url: 'https://youtu.be/SaIjpxnr2vE' },
+                    { title: 'Criando sua primeira função', url: 'https://youtu.be/MEQQRN7QST4' },
+                    { title: 'Funções com parâmetros', url: 'https://youtu.be/t5ff-7-IXsA' },
+                    { title: 'Escopo de variáveis', url: 'https://youtu.be/VVKZbywSsJo' },
+                    { title: 'Funções com Retorno', url: 'https://youtu.be/huF2ecWJyjk' }
+                ]
+            }
+        ];
+
+        function convertYoutubeUrl(url) {
+            const videoId = url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([^&\n?#]+)/)?.[1];
+            return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
+        }
+
+        function renderModules() {
+            const container = document.getElementById('modulesContainer');
+            container.innerHTML = coursesData.map((module, index) => `
+                <div class="module" onclick="toggleModule(${index})">
+                    <div class="module-header">
+                        <div class="module-icon">${module.icon}</div>
+                        <h2>${module.title}</h2>
+                        <span class="video-count">${module.videos.length}</span>
+                        <button class="toggle-btn">▼</button>
+                    </div>
+                    <p class="module-description">${module.description}</p>
+                    <div class="video-list">
+                        ${module.videos.map((video, vidIndex) => `
+                            <div class="video-item" onclick="playVideo(${index}, ${vidIndex}, event)">
+                                ${video.title}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleModule(index) {
+            const modules = document.querySelectorAll('.module');
+            modules[index].classList.toggle('active');
+        }
+
+        function playVideo(moduleIndex, videoIndex, event) {
+            event.stopPropagation();
+            const video = coursesData[moduleIndex].videos[videoIndex];
+            const embedUrl = convertYoutubeUrl(video.url);
+            
+            document.getElementById('videoPlayer').src = embedUrl;
+            document.getElementById('videoTitle').textContent = video.title;
+            document.getElementById('videoDescription').textContent = coursesData[moduleIndex].title;
+            document.getElementById('videoContainer').classList.add('show');
+            
+            document.querySelector('html').scrollTop = 0;
+            document.querySelector('body').scrollTop = 0;
+        }
+
+        renderModules();
+    </script>
+</body>
+</html>
